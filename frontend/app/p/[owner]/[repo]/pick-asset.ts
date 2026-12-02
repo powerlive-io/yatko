@@ -47,7 +47,15 @@ export type Libc = "" | "musl" | "gnu" | "static";
 export type PickOpts = {
   prefer?: string;
   libc?: Libc;
+  windowsBuild?: "cpu" | "cuda";
 };
+
+export function resolveWindowsBuild(owner: string, repo: string, platform: Platform, build = "") {
+  if (platform !== "windows" || owner.toLowerCase() !== "powerlive-io" || repo.toLowerCase() !== "bili-shadowreplay") {
+    return undefined;
+  }
+  return build.toLowerCase() === "cuda" ? "cuda" : "cpu";
+}
 
 /** Normalize ?prefer= to an extension key (no leading dot). Unknown → "". */
 export function resolvePrefer(param: string | undefined): string {
@@ -333,6 +341,7 @@ export function pickBestAsset(
 
   for (const asset of assets) {
     const name = canonicalizeName(asset.name);
+    if (opts.windowsBuild && hasBoundedKeyword(name, "cuda") !== (opts.windowsBuild === "cuda")) continue;
     if (isSource(name)) continue;
     if (isNonNative(name)) continue;
     if (mentionsOtherPlatform(name, platform)) continue;

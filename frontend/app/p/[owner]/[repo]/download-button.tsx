@@ -10,6 +10,7 @@ export function DownloadButton({
   repo,
   platform,
   primaryAsset,
+  buildLabel,
   hasAssets,
   tagName,
 }: {
@@ -17,6 +18,7 @@ export function DownloadButton({
   repo: string;
   platform: Platform;
   primaryAsset: Asset | null;
+  buildLabel?: "CPU" | "CUDA";
   hasAssets: boolean;
   tagName: string;
 }) {
@@ -37,7 +39,7 @@ export function DownloadButton({
           className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-foreground text-background font-semibold text-lg tracking-tight hover:opacity-90 active:scale-[0.98] transition-[opacity,transform] duration-150"
         >
           <DownloadIcon />
-          {label}
+          {buildLabel ? `${label} (${buildLabel})` : label}
         </a>
         <CopyButton
           text={`${SITE_URL}/${owner}/${repo}`}
@@ -48,7 +50,7 @@ export function DownloadButton({
       </div>
 
       {primaryAsset ? (
-        <p className="text-xs text-muted font-mono">
+        <p aria-live="polite" className="break-all text-center text-xs text-muted font-mono">
           {primaryAsset.name} &middot; {formatSize(primaryAsset.size)}
         </p>
       ) : hasAssets ? (

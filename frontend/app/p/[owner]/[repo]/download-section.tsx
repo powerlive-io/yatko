@@ -1,7 +1,7 @@
 "use client";
 
-import { Suspense, use } from "react";
-import { pickBestAsset, type Asset, type Platform } from "./platform-utils";
+import { Suspense, use, useState } from "react";
+import { pickBestAsset, resolveWindowsBuild, type Asset, type Platform } from "./pick-asset";
 import { usePlatform } from "./use-platform";
 import { DownloadButton } from "./download-button";
 import { AssetChecksum } from "./asset-checksum";
@@ -22,6 +22,7 @@ export function DownloadSection({
   checksumsPromise: Promise<Record<string, string>>;
 }) {
   const detected = usePlatform();
+  const [useCuda, setUseCuda] = useState(false);
 
   if (!detected) {
     return (
@@ -45,15 +46,33 @@ export function DownloadSection({
   }
 
   const { platform, arch } = detected;
-  const primaryAsset = pickBestAsset(assets, platform, arch);
+  const windowsBuild = resolveWindowsBuild(owner, repo, platform);
+  const cudaAsset = windowsBuild
+    ? pickBestAsset(assets, platform, arch, { windowsBuild: "cuda" })
+    : null;
+  const primaryAsset = useCuda && cudaAsset
+    ? cudaAsset
+    : pickBestAsset(assets, platform, arch, { windowsBuild });
 
   return (
     <div className="flex flex-col items-center gap-2">
+      {cudaAsset && (
+        <label lang="zh-CN" className="mb-1 inline-flex cursor-pointer items-center gap-2 text-sm text-foreground">
+          <input
+            type="checkbox"
+            checked={useCuda}
+            onChange={(event) => setUseCuda(event.target.checked)}
+            className="size-4 shrink-0 accent-foreground"
+          />
+          我为 N 卡用户且想使用本地模型识别字幕
+        </label>
+      )}
       <DownloadButton
         owner={owner}
         repo={repo}
         platform={platform}
         primaryAsset={primaryAsset}
+        buildLabel={cudaAsset && primaryAsset ? (useCuda ? "CUDA" : "CPU") : undefined}
         hasAssets={assets.length > 0}
         tagName={tagName}
       />

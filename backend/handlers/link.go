@@ -20,6 +20,7 @@ import (
 //	?arch=amd64|arm64|arm|386
 //	?prefer=deb|rpm|appimage|msi|dmg|exe|pkg|apk|tar.gz|…
 //	?libc=musl|gnu|static
+//	?build=cpu|cuda (BiliShadowReplay on Windows)
 type LinkHandler struct {
 	redirect *RedirectHandler
 }
@@ -63,8 +64,9 @@ func (h *LinkHandler) handle(c *gin.Context, owner, repo, version string) {
 	prefer := picker.ResolvePrefer(c.Query("prefer"))
 	libc := picker.ResolveLibc(c.Query("libc"))
 	asset := picker.PickAssetForArchOpts(release.Assets, platform, arch, picker.PickOpts{
-		Prefer: prefer,
-		Libc:   libc,
+		Prefer:       prefer,
+		Libc:         libc,
+		WindowsBuild: picker.ResolveWindowsBuild(owner, repo, platform, c.Query("build")),
 	})
 	if asset == nil {
 		logPickerMiss(owner, repo, platform, arch, prefer, libc, IsScriptUA(ua), release.Assets)

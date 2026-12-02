@@ -83,6 +83,40 @@ html.dark {
 }
 
 /* GFM extras that Typography doesn't cover */
+.prose .markdown-alert {
+  @apply my-4 border-s-4 px-4 py-1;
+  border-color: var(--alert-color);
+  color-scheme: light;
+  overflow-wrap: anywhere;
+}
+
+.dark .prose .markdown-alert {
+  color-scheme: dark;
+}
+
+.markdown-alert-note { --alert-color: light-dark(#0969da, #58a6ff); }
+.markdown-alert-tip { --alert-color: light-dark(#1a7f37, #3fb950); }
+.markdown-alert-important { --alert-color: light-dark(#8250df, #bc8cff); }
+.markdown-alert-warning { --alert-color: light-dark(#9a6700, #d29922); }
+.markdown-alert-caution { --alert-color: light-dark(#cf222e, #ff7b72); }
+
+.prose .markdown-alert-title {
+  @apply mt-0 mb-2 flex items-center gap-2 font-semibold;
+  color: var(--alert-color);
+}
+
+.prose .markdown-alert-title svg {
+  fill: currentColor;
+}
+
+.prose .markdown-alert > p {
+  white-space: pre-line;
+}
+
+.prose .markdown-alert > :last-child {
+  margin-bottom: 0;
+}
+
 .prose :where(table) {
   display: block;
   overflow-x: auto;

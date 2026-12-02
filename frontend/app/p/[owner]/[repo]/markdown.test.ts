@@ -1,6 +1,40 @@
 import { describe, expect, test } from "bun:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Window } from "happy-dom";
 import { clipMarkdown } from "./clip-markdown";
-import { isAllowedMarkdownImageSrc, resolveRepoContentUrl } from "./markdown";
+import { isAllowedMarkdownImageSrc, RepoMarkdown, resolveRepoContentUrl } from "./markdown";
+
+describe("GitHub Markdown alerts", () => {
+  function render(source: string) {
+    const doc = new Window().document;
+    doc.body.innerHTML = renderToStaticMarkup(createElement(RepoMarkdown, {
+      owner: "powerlive-io", repo: "bili-shadowreplay", children: source,
+    }));
+    return doc.body;
+  }
+
+  for (const type of ["NOTE", "TIP", "IMPORTANT", "WARNING", "CAUTION"]) {
+    test(`renders the ${type} alert with its contents and following list`, () => {
+      const body = render(`> [!${type}]\n> 参考 [安装准备](https://bsr.powerlive.io/)。\n> macOS 版本说明\n\n- 更新内容`);
+      const alert = body.querySelector(`.markdown-alert-${type.toLowerCase()}`);
+      expect(alert?.querySelector(".markdown-alert-title")?.textContent).toBe(type);
+      expect(alert?.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+      expect(alert?.querySelector("a")?.href).toBe("https://bsr.powerlive.io/");
+      expect(alert?.textContent).toContain("。\nmacOS 版本说明");
+      expect(body.textContent).not.toContain(`[!${type}]`);
+      expect(alert?.nextElementSibling?.tagName).toBe("UL");
+    });
+  }
+
+  test("keeps ordinary quotes, code and unknown markers literal", () => {
+    const body = render("> 普通引用\n\n> [!OTHER]\n> 内容\n\n`[!NOTE]`");
+    expect(body.querySelectorAll("blockquote")).toHaveLength(2);
+    expect(body.textContent).toContain("[!OTHER]");
+    expect(body.querySelector("code")?.textContent).toBe("[!NOTE]");
+    expect(body.querySelector(".markdown-alert")).toBeNull();
+  });
+});
 
 describe("isAllowedMarkdownImageSrc", () => {
   test("allows GitHub-controlled https hosts", () => {

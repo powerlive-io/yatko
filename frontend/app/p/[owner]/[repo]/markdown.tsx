@@ -1,6 +1,7 @@
 import Markdown, { defaultUrlTransform } from "react-markdown";
 import type { Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { remarkAlert } from "remark-github-blockquote-alert";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import type { Schema } from "hast-util-sanitize";
@@ -12,6 +13,11 @@ const sanitizeSchema: Schema = {
   ...defaultSchema,
   attributes: {
     ...defaultSchema.attributes,
+    div: [
+      ...(defaultSchema.attributes?.div ?? []),
+      ["className", "markdown-alert", /^markdown-alert-(note|tip|important|warning|caution)$/],
+    ],
+    p: [...(defaultSchema.attributes?.p ?? []), ["className", "markdown-alert-title"]],
     details: [...(defaultSchema.attributes?.details ?? []), "open"],
     img: [
       ...(defaultSchema.attributes?.img ?? []),
@@ -27,7 +33,7 @@ const sanitizeSchema: Schema = {
     th: [...(defaultSchema.attributes?.th ?? []), "align", "colSpan", "rowSpan"],
     // No free-form style/class: hast-util-sanitize does not restrict CSS, so
     // style would allow fixed full-viewport overlays (UI redress) on release pages.
-    svg: ["xmlns", "viewBox", "width", "height", "fill", "aria-hidden", "role"],
+    svg: ["xmlns", "viewBox", "width", "height", "fill", "ariaHidden", "role"],
     path: ["d", "fill", "stroke", "strokeWidth", "stroke-width"],
     circle: ["cx", "cy", "r", "fill", "stroke"],
     rect: ["x", "y", "width", "height", "rx", "ry", "fill", "stroke"],
@@ -36,7 +42,7 @@ const sanitizeSchema: Schema = {
   tagNames: [...(defaultSchema.tagNames ?? []), "svg", "path", "circle", "rect", "g"],
 };
 
-const remarkPlugins: PluggableList = [remarkGfm];
+const remarkPlugins: PluggableList = [remarkGfm, remarkAlert];
 const rehypePlugins: PluggableList = [rehypeRaw, [rehypeSanitize, sanitizeSchema]];
 
 /** Typography plugin + a few GFM extras in globals.css */

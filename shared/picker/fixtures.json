@@ -452,6 +452,57 @@
         "tool-linux-amd64-static.tar.gz"
       ],
       "expected": "tool-linux-amd64-static.tar.gz"
+    },
+    {
+      "name": "shadowreplay-windows-defaults-to-cpu-regardless-of-asset-order",
+      "owner": "powerlive-io", "repo": "bili-shadowreplay",
+      "platform": "windows", "arch": "amd64",
+      "assets": [
+        "bili-shadowreplay-cuda_2.27.4_x64-setup.exe",
+        "bili-shadowreplay-cpu_2.27.4_x64_en-US.msi",
+        "bili-shadowreplay-cpu_2.27.4_x64-setup.exe"
+      ],
+      "expected": "bili-shadowreplay-cpu_2.27.4_x64-setup.exe"
+    },
+    {
+      "name": "shadowreplay-windows-cuda-selects-the-installer",
+      "owner": "PowerLive-IO", "repo": "Bili-ShadowReplay", "build": "cuda",
+      "platform": "windows", "arch": "amd64",
+      "assets": [
+        "bili-shadowreplay-cpu_2.27.4_x64-setup.exe",
+        "bili-shadowreplay-cuda_2.27.4_x64-setup.exe.sig",
+        "bili-shadowreplay-cuda_2.27.4_x64_en-US.msi",
+        "bili-shadowreplay-cuda_2.27.4_x64-setup.exe"
+      ],
+      "expected": "bili-shadowreplay-cuda_2.27.4_x64-setup.exe"
+    },
+    {
+      "name": "shadowreplay-no-cuda-installer-when-only-its-signature-exists",
+      "owner": "powerlive-io", "repo": "bili-shadowreplay", "build": "cuda",
+      "platform": "windows", "arch": "",
+      "assets": ["bili-shadowreplay-cpu_2.27.4_x64-setup.exe", "bili-shadowreplay-cuda_2.27.4_x64-setup.exe.sig"],
+      "expected": null
+    },
+    {
+      "name": "shadowreplay-untagged-legacy-installer-is-a-standard-download",
+      "owner": "powerlive-io", "repo": "bili-shadowreplay",
+      "platform": "windows", "arch": "",
+      "assets": ["bili-shadowreplay_x64-setup.exe"],
+      "expected": "bili-shadowreplay_x64-setup.exe"
+    },
+    {
+      "name": "shadowreplay-macos-ignores-windows-build",
+      "owner": "powerlive-io", "repo": "bili-shadowreplay", "build": "cuda",
+      "platform": "macos", "arch": "arm64",
+      "assets": ["bili-shadowreplay-cuda_2.27.4_x64-setup.exe", "bili-shadowreplay_2.27.4_aarch64.dmg"],
+      "expected": "bili-shadowreplay_2.27.4_aarch64.dmg"
+    },
+    {
+      "name": "other-projects-ignore-shadowreplay-build-choice",
+      "owner": "powerlive-io", "repo": "JLiverTool", "build": "cuda",
+      "platform": "windows", "arch": "amd64",
+      "assets": ["JLiverTool-win64.exe"],
+      "expected": "JLiverTool-win64.exe"
     }
   ]
 }

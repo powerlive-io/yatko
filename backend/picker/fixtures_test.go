@@ -15,6 +15,9 @@ type fixtureFile struct {
 }
 
 type fixtureCase struct {
+	Owner    string   `json:"owner"`
+	Repo     string   `json:"repo"`
+	Build    string   `json:"build"`
 	Name     string   `json:"name"`
 	Platform string   `json:"platform"`
 	Arch     string   `json:"arch"`
@@ -90,11 +93,16 @@ func TestPickAssetForArch_SharedFixtures(t *testing.T) {
 			for i, name := range tc.Assets {
 				assets[i] = github.Asset{Name: name}
 			}
+			platform := platformFromFixture(t, tc.Platform)
 			got := PickAssetForArchOpts(
 				assets,
-				platformFromFixture(t, tc.Platform),
+				platform,
 				archFromFixture(t, tc.Arch),
-				PickOpts{Prefer: tc.Prefer, Libc: ResolveLibc(tc.Libc)},
+				PickOpts{
+					Prefer:       tc.Prefer,
+					Libc:         ResolveLibc(tc.Libc),
+					WindowsBuild: ResolveWindowsBuild(tc.Owner, tc.Repo, platform, tc.Build),
+				},
 			)
 			if tc.Expected == nil {
 				if got != nil {

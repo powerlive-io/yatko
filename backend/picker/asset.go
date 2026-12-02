@@ -158,10 +158,23 @@ const (
 	LibcStatic Libc = "static"
 )
 
-// PickOpts controls optional format and libc preferences for asset selection.
+// PickOpts controls format, libc and project-specific Windows build selection.
 type PickOpts struct {
-	Prefer string // normalized extension key without leading dot (e.g. "deb")
-	Libc   Libc
+	Prefer       string // normalized extension key without leading dot (e.g. "deb")
+	Libc         Libc
+	WindowsBuild string
+}
+
+// ResolveWindowsBuild opts BiliShadowReplay Windows downloads into CPU/CUDA
+// selection. Older installers without a CUDA marker use the standard CPU path.
+func ResolveWindowsBuild(owner, repo string, platform Platform, build string) string {
+	if platform != Windows || !strings.EqualFold(owner, "powerlive-io") || !strings.EqualFold(repo, "bili-shadowreplay") {
+		return ""
+	}
+	if strings.EqualFold(build, "cuda") {
+		return "cuda"
+	}
+	return "cpu"
 }
 
 // ResolvePrefer normalizes a ?prefer= query value to an extension key
@@ -294,6 +307,9 @@ func PickAssetForArchOpts(assets []github.Asset, platform Platform, arch Arch, o
 
 	for _, asset := range assets {
 		name := canonicalizeName(asset.Name)
+		if opts.WindowsBuild != "" && hasBoundedKeyword(name, "cuda") != (opts.WindowsBuild == "cuda") {
+			continue
+		}
 		if isSource(name) {
 			continue
 		}
